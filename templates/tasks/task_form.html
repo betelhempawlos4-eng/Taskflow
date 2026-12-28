@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if task %}Edit Task{% else %}Add Task{% endif %} | TaskFlow{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+
+    <div class="form-heading">
+        <span class="eyebrow">PROJECT / TASKS</span>
+        <h1>{% if task %}Edit Task{% else %}Add a New Task{% endif %}</h1>
+        <p>Project: {{ project.name }}</p>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-card-icon">
+            <i class="fas fa-list-check"></i>
+        </div>
+
+        <h2>Task Details</h2>
+        <p class="form-description">
+            Add the details and keep your project moving.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="form-error">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <a href="{% url 'project_detail' project.id %}" class="cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="primary-button">
+                    <i class="fas fa-save"></i>
+                    {% if task %}Save Changes{% else %}Add Task{% endif %}
+                </button>
+
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

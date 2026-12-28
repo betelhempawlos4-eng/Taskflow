@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} | TaskFlow{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <div>
+        <span class="eyebrow">PROJECT DETAILS</span>
+        <h1>{{ project.name }}</h1>
+        <p>{{ project.description|default:"Manage your project tasks here." }}</p>
+    </div>
+
+    <a href="{% url 'create_task' project.id %}" class="primary-button">
+        <i class="fas fa-plus"></i> Add Task
+    </a>
+</section>
+
+<div class="section-heading">
+    <div>
+        <h2>Project Tasks</h2>
+        <p>All tasks belonging to this project.</p>
+    </div>
+</div>
+
+<div class="task-list">
+
+    {% for task in tasks %}
+    <div class="task-row">
+
+        <div class="task-main">
+            <div class="task-check {% if task.status == 'completed' %}checked{% endif %}">
+                {% if task.status == 'completed' %}
+                <i class="fas fa-check"></i>
+                {% endif %}
+            </div>
+
+            <div>
+                <h4>{{ task.title }}</h4>
+                <small>{{ task.description|default:"No description" }}</small>
+                {% if task.due_date %}
+                <small> · Due: {{ task.due_date }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <span class="priority {{ task.priority }}">
+            {{ task.get_priority_display }}
+        </span>
+
+        <span class="task-status {{ task.status }}">
+            {{ task.get_status_display }}
+        </span>
+
+        <a href="{% url 'update_task' task.id %}" class="text-link">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+
+        <form method="POST" action="{% url 'delete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit" class="delete-button"
+                onclick="return confirm('Delete this task?')">
+                <i class="fas fa-trash"></i>
+            </button>
+        </form>
+
+    </div>
+
+    {% empty %}
+    <div class="empty-tasks">
+        <i class="fas fa-clipboard-list"></i>
+        <p>No tasks in this project yet.</p>
+        <a href="{% url 'create_task' project.id %}" class="primary-button">
+            Add Your First Task
+        </a>
+    </div>
+    {% endfor %}
+
+</div>
+
+<div style="margin-top:25px;">
+    <a href="{% url 'dashboard' %}" class="cancel-button">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

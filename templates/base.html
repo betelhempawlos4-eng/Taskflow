@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body.auth-body {
+            margin: 0;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eee9ff, #f8f9ff, #e5efff);
+        }
+
+        .auth-page {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            margin: auto;
+            padding: 40px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 20px 60px rgba(40, 35, 80, 0.12);
+            box-sizing: border-box;
+        }
+
+        .auth-card .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .auth-card .form-group input {
+            width: 100%;
+            padding: 14px;
+            box-sizing: border-box;
+        }
+
+        .auth-card .auth-submit {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 500px) {
+            .auth-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body class="{% if not user.is_authenticated %}auth-body{% endif %}">
+
+{% if user.is_authenticated %}
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{% url 'dashboard' %}" class="brand">
+            <span class="brand-icon"><i class="fas fa-layer-group"></i></span>
+            TaskFlow
+        </a>
+
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <nav>
+            <a href="{% url 'dashboard' %}" class="nav-link">
+                <i class="fas fa-border-all"></i> Dashboard
+            </a>
+
+            <a href="{% url 'create_project' %}" class="nav-link">
+                <i class="fas fa-folder-plus"></i> New Project
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">{{ user.username|first|upper }}</div>
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <small>Workspace Member</small>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="logout-button" type="submit">
+                    <i class="fas fa-sign-out-alt"></i> Log out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="topbar-label">MY WORKSPACE</span>
+                <h3>Welcome back, {{ user.username }}!</h3>
+            </div>
+
+            <a href="{% url 'create_project' %}" class="primary-button">
+                <i class="fas fa-plus"></i> New Project
+            </a>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+{% else %}
+
+    {% block auth_content %}{% endblock %}
+
+{% endif %}
+
+</body>
+</html>

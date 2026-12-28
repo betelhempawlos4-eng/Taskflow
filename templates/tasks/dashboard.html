@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | TaskFlow{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <div>
+        <span class="eyebrow">OVERVIEW</span>
+        <h1>Your workspace at a glance.</h1>
+        <p>Organize your projects, manage tasks, and make progress every day.</p>
+    </div>
+    <a href="{% url 'create_project' %}" class="primary-button">
+        <i class="fas fa-plus"></i> Create Project
+    </a>
+</section>
+
+<section class="stats-grid">
+
+    <div class="stat-card purple">
+        <div class="stat-icon"><i class="fas fa-folder"></i></div>
+        <p>Total Projects</p>
+        <h2>{{ total_projects }}</h2>
+        <span>Projects in your workspace</span>
+    </div>
+
+    <div class="stat-card blue">
+        <div class="stat-icon"><i class="fas fa-list-check"></i></div>
+        <p>Total Tasks</p>
+        <h2>{{ total_tasks }}</h2>
+        <span>Tasks across all projects</span>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-icon"><i class="fas fa-circle-check"></i></div>
+        <p>Completed Tasks</p>
+        <h2>{{ completed_tasks }}</h2>
+        <span>Successfully completed</span>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+        <p>Pending Tasks</p>
+        <h2>{{ pending_tasks }}</h2>
+        <span>Still need your attention</span>
+    </div>
+
+</section>
+
+<section class="content-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Your Projects</h2>
+            <p>Manage everything you're working on.</p>
+        </div>
+        <a href="{% url 'create_project' %}" class="text-link">+ Add Project</a>
+    </div>
+
+    <div class="project-grid">
+
+        {% for project in projects %}
+
+        <div class="project-card">
+
+            <div class="project-card-top">
+                <div class="project-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <span class="status-badge {{ project.status }}">
+                    {{ project.get_status_display }}
+                </span>
+            </div>
+
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.description|default:"No description added."|truncatewords:15 }}</p>
+
+            <div class="progress-info">
+                <span>Progress</span>
+                <strong>
+                    {% if project.total_tasks %}
+                        {% widthratio project.completed_tasks project.total_tasks 100 %}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"
+                    style="width: {% if project.total_tasks %}{% widthratio project.completed_tasks project.total_tasks 100 %}{% else %}0{% endif %}%;">
+                </div>
+            </div>
+
+            <div class="project-footer">
+                <span><i class="fas fa-list"></i> {{ project.total_tasks }} tasks</span>
+                <a href="{% url 'project_detail' project.id %}">Open Project <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No projects yet</h3>
+            <p>Create your first project and start organizing your work.</p>
+            <a href="{% url 'create_project' %}" class="primary-button">Create Your First Project</a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section class="content-section">
+    <div class="section-heading">
+        <div>
+            <h2>Recent Tasks</h2>
+            <p>Keep track of your latest activities.</p>
+        </div>
+    </div>
+
+    <div class="task-list">
+
+        {% for task in tasks|slice:":6" %}
+
+        <div class="task-row">
+            <div class="task-main">
+                <div class="task-check {% if task.status == 'completed' %}checked{% endif %}">
+                    {% if task.status == 'completed' %}
+                        <i class="fas fa-check"></i>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h4>{{ task.title }}</h4>
+                    <small>{{ task.project.name }}</small>
+                </div>
+            </div>
+
+            <span class="priority {{ task.priority }}">{{ task.get_priority_display }}</span>
+
+            <span class="task-status {{ task.status }}">
+                {{ task.get_status_display }}
+            </span>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-tasks">
+            <i class="fas fa-clipboard-list"></i>
+            <p>No tasks yet. Create a project and add your first task.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}
